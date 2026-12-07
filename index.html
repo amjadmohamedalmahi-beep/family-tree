@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شجرة العائلة</title>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ee;--surf:#fff;--ink:#16302a;--mute:#5d7068;--line:#8fa89c;--acc:#1f5c46;--accink:#fff;--gold:#c28f2c;--hit:#fff1c9;--bd:#cfdbd4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b17;--surf:#18281f;--ink:#e6f0ea;--mute:#9db3a9;--line:#4d6a5d;--acc:#4fae8a;--accink:#0b1612;--gold:#e0b050;--hit:#4a3d14;--bd:#2c4338}}
+:root[data-theme="dark"]{--bg:#0f1b17;--surf:#18281f;--ink:#e6f0ea;--mute:#9db3a9;--line:#4d6a5d;--acc:#4fae8a;--accink:#0b1612;--gold:#e0b050;--hit:#4a3d14;--bd:#2c4338}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;display:flex;flex-direction:column}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surf);z-index:10}
+header{background:var(--surf);border-bottom:1px solid var(--bd);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1{font-family:"Reem Kufi",Tajawal,sans-serif;font-size:22px;margin:0;flex:1;white-space:nowrap}
+input,textarea,button{font:inherit;color:inherit}
+input,textarea{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;width:100%}
+#q{max-width:200px;flex:1 1 130px}
+button{background:var(--surf);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:700}
+button.d{color:#b3402f;border-color:#b3402f}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.node:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#bar{display:none;background:var(--gold);color:#241a05;font-size:14px;padding:6px 14px;font-weight:700}
+#wrap{flex:1;overflow:auto;padding:24px;position:relative}
+#tree{transform-origin:100% 0;width:max-content;min-width:100%}
+.branch{display:flex;align-items:center}
+.kids{display:flex;flex-direction:column;margin-right:34px;position:relative}
+.kids::before{content:"";position:absolute;right:-34px;top:50%;width:34px;border-top:2px solid var(--line)}
+.kid{position:relative;padding:7px 34px 7px 0}
+.kid::before{content:"";position:absolute;right:0;top:50%;width:34px;border-top:2px solid var(--line)}
+.kid::after{content:"";position:absolute;right:0;top:0;bottom:0;border-right:2px solid var(--line)}
+.kid:first-child::after{top:50%}.kid:last-child::after{bottom:50%}.kid:only-child::after{display:none}
+.node{background:var(--surf);border:1.5px solid var(--bd);border-right:6px solid var(--acc);border-radius:12px;padding:8px 12px;min-width:130px;cursor:pointer;position:relative;z-index:1}
+.node{display:flex;gap:8px;align-items:center}.av{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--bd);flex:none}.big{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin-bottom:8px}
+.couple{display:flex;flex-direction:column;gap:4px;z-index:1}.node.sp{cursor:default;border-style:dashed;border-right-width:1.5px;padding:5px 10px;min-width:0}select{width:100%;padding:8px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--bd)}
+@media print{header,#bar,#zoom,#modal{display:none!important}body{display:block}html,body{height:auto}#wrap{overflow:visible}#tree{transform:none!important}@page{size:A3 landscape;margin:10mm}}
+.node.f{border-right-color:var(--gold)}
+.node.hit{background:var(--hit);border-color:var(--gold)}
+.node b{display:block;font-size:16px}
+.node small{color:var(--mute);font-size:12.5px}
+#zoom{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;z-index:5}
+#zoom button{width:42px;height:42px;font-size:20px;padding:0}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#modal.on{display:flex}
+.sheet{background:var(--surf);width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:90%;overflow:auto}
+@media(min-width:600px){#modal{align-items:center}.sheet{border-radius:18px}}
+.sheet h2{font-family:"Reem Kufi",Tajawal,sans-serif;margin:0 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+label{display:block;margin-top:10px;font-size:14px;color:var(--mute)}
+.meta{color:var(--mute);margin:3px 0}
+.err{color:#b3402f;font-size:14px;margin-top:8px}
+#login{position:fixed;inset:0;background:var(--bg);display:flex;padding:20px;z-index:30}#login .sheet{margin:auto;border-radius:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌳 <span id="tt">شجرة العائلة</span></h1><button id="et" style="display:none" aria-label="تعديل اسم الشجرة">✏️</button>
+  <input id="q" type="search" placeholder="ابحث عن اسم…" aria-label="بحث">
+  <button id="kb">صلة القرابة</button><button id="lb">السجل</button><button id="bb">🎂 الأعياد</button><button id="ub" style="display:none">الحسابات</button><button id="ob">خروج</button><span id="role" style="color:var(--gold);font-weight:700"></span>
+</header>
+<div id="bar">وضع المسؤول: تقدر تضيف وتعدل وتحذف</div>
+<div id="wrap"><div id="tree"></div></div>
+<div id="zoom"><button id="zi" aria-label="تكبير">+</button><button id="zo" aria-label="تصغير">−</button></div>
+<div id="login"><div class="sheet"><h2>🌳 شجرة العائلة</h2><label>اسم المستخدم<input id="lu" dir="ltr" autocapitalize="none" autocomplete="username"></label><label>كلمة السر<input id="lp" type="password" dir="ltr" autocomplete="current-password"></label><div id="le" class="err"></div><div class="row"><button class="p" id="lgo">دخول</button></div></div></div>
+<input type="file" id="pf" accept="image/*" hidden>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<script type="module">
+import{initializeApp,getApps}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,getDoc,setDoc,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyA7TlzJ-rx5UrD5AAVGVv6Zse-5WxvLdK0",authDomain:"family-tree-5c4ed.firebaseapp.com",projectId:"family-tree-5c4ed",storageBucket:"family-tree-5c4ed.firebasestorage.app",messagingSenderId:"560727362871",appId:"1:560727362871:web:5d8b3b0a958004bad11eb2"};
+const app=initializeApp(cfg),auth=getAuth(app),F=getFirestore(app),MAIL='@familytree.app';
+const snap=s=>({exists:s.exists(),data:()=>s.data()});
+const db={doc:p=>({set:o=>setDoc(doc(F,p),o),get:async()=>snap(await getDoc(doc(F,p))),onSnapshot:(f,e)=>onSnapshot(doc(F,p),x=>f(snap(x)),e)}),
+ collection:c=>({onSnapshot:(f,e)=>onSnapshot(collection(F,c),x=>f({docs:x.docs.map(d=>({id:d.id,data:()=>d.data()}))}),e)})};
+const KEY='ftree_v1';
+let data=null,admin=false,zoom=1,term='',pp={},up={},links={},myId=null,U=null,pal={},ual={},amode=false,alb=null,lg=[],ulist=[],myName='',assets=null,loadErr='',pid=null,title='شجرة العائلة';
+function save(){if(db&&admin)db.doc('family/tree').set({json:JSON.stringify(data)}).catch(()=>{})}
+async function init(){
+ assets={upload:async b=>({url:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)})})};
+ U={me:async()=>({name:myName}),search:async q=>ulist.filter(x=>x.name.includes(q.toLowerCase())).slice(0,6)};
+ db.collection('users').onSnapshot(sn=>{ulist=sn.docs.map(d=>({id:d.id,name:d.data().username||''}))},()=>{});
+ const t=setTimeout(()=>{if(!data){loadErr='تعذّر تحميل الشجرة، أعد فتح الصفحة.';render()}},10000);
+ db.doc('family/tree').onSnapshot(sn=>{clearTimeout(t);const d=sn.exists&&sn.data();try{data=d?JSON.parse(d.json):null}catch(e){data=null}if(!data&&admin){data={id:1,name:'اسم الجد الأكبر',children:[]};save()}if(!data)loadErr='الشجرة فارغة بعد.';render()},()=>{});
+ db.doc('family/meta').onSnapshot(sn=>{const d=sn.exists&&sn.data();title=d&&d.title?String(d.title):'شجرة العائلة';render()},()=>{});
+ const ph=(c,o)=>db.collection(c).onSnapshot(sn=>{for(const k in o)delete o[k];sn.docs.forEach(d=>{const v=d.data();if(v&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v.url||''))o[d.id]=v.url});render()},()=>{});
+ const al=(c,o)=>db.collection(c).onSnapshot(sn=>{for(const k in o)delete o[k];sn.docs.forEach(d=>{try{o[d.id]=JSON.parse(d.data().json)}catch(e){}});if(alb&&$('al'))fillAl()},()=>{});
+ al('palbum',pal);al('ualbum',ual);
+ db.collection('log').onSnapshot(sn=>{lg=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.id-a.id).slice(0,40)},()=>{});
+ ph('pphotos',pp);ph('uphotos',up);
+ db.doc('family/links').onSnapshot(sn=>{const d=sn.exists&&sn.data();try{links=d?JSON.parse(d.json):{}}catch(e){links={}}render()},()=>{});
+ render();
+}
+function photoOf(id){return pp[id]||(links[id]&&up[links[id]])||''}
+function av(id){const u=photoOf(id);return u?`<img class="av" src="${u}" alt="">`:'<span class="av"></span>'}
+async function resize(f){const bm=await createImageBitmap(f);const k=Math.min(1,400/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.6))}
+
+const $=id=>document.getElementById(id);
+function find(id,n=data,p=null){if(n.id==id)return{n,p};for(const c of n.children){const r=find(id,c,n);if(r)return r}return null}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function years(n){return n.birth?(n.birth+(n.death?' – '+n.death:'')):''}
+function branch(n){
+ const hit=term&&n.name.includes(term)?' hit':'';
+ let h=`<div class="branch"><div class="couple"><div class="node${n.f?' f':''}${hit}" tabindex="0" role="button" data-id="${n.id}">${av(n.id)}<span><b>${esc(n.name)}</b><small>${years(n)}</small></span></div>${n.spouse?`<div class="node sp"><span><b>${esc(n.spouse)}</b><small>${n.f?'الزوج':'الزوجة'}</small></span></div>`:''}</div>`;
+ if(n.children.length)h+='<div class="kids">'+n.children.map(c=>'<div class="kid">'+branch(c)+'</div>').join('')+'</div>';
+ return h+'</div>';
+}
+function render(){$('tree').innerHTML=data?branch(data):`<p class="meta">${esc(loadErr)||'جارٍ التحميل…'}</p>`;$('tree').style.transform=`scale(${zoom})`;$('bar').style.display=admin?'block':'none';$('ub').style.display=admin?'':'none';$('role').textContent=admin?'المسؤول':myId&&data?(Object.values(links).includes(myId)?'':'حسابك غير مربوط بالشجرة'):'';$('tt').textContent=title;document.title=title;$('et').style.display=admin?'':'none'}
+function open(html){$('sheet').innerHTML=html;$('modal').classList.add('on')}
+function close(){alb=null;$('modal').classList.remove('on')}
+function card(id){
+ const{n,p}=find(id);
+ let h=`${photoOf(id)?`<img class="big" src="${photoOf(id)}" alt="">`:''}<h2>${esc(n.name)}</h2><p class="meta">${years(n)||'تاريخ الميلاد غير مسجل'}</p>`;
+ if(n.spouse)h+=`<p class="meta">${n.f?'الزوج':'الزوجة'}: ${esc(n.spouse)}</p>`;
+ if(n.note)h+=`<p>${esc(n.note)}</p>`;
+ h+=`<p class="meta">عدد الأبناء: ${n.children.length}</p><div class="row">`;
+ if(admin){h+=`<button class="p" data-a="add" data-id="${id}">إضافة ابن/ابنة</button><button data-a="edit" data-id="${id}">تعديل</button>`;if(p)h+=`<button class="d" data-a="del" data-id="${id}">حذف</button>`}
+ const mine=links[id]&&links[id]===myId;
+ if(assets&&(admin||mine))h+=`<button data-a="photo" data-id="${id}">${photoOf(id)?'تغيير الصورة':'إضافة صورة'}</button>`;
+ h+=`<button data-a="album" data-id="${id}">الألبوم والقصص</button>`;
+ if(admin)h+=`<button data-a="link" data-id="${id}">${links[id]?'تغيير الحساب المربوط':'ربط بحساب'}</button>`;
+ open(h+'<button data-a="close">إغلاق</button></div>');
+}
+function form(mode,id){
+ const n=mode==='edit'?find(id).n:{name:'',birth:'',death:'',spouse:'',note:'',f:0};
+ open(`<h2>${mode==='edit'?'تعديل':'إضافة فرد جديد'}</h2>
+ <label>الاسم<input id="fn" value="${esc(n.name)}"></label>
+ <label>الجنس<select id="fs" style="width:100%;padding:8px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--bd)"><option value="0"${n.f?'':' selected'}>ذكر</option><option value="1"${n.f?' selected':''}>أنثى</option></select></label>
+ <label>سنة الميلاد<input id="fb" type="number" value="${n.birth||''}"></label>
+ <label>سنة الوفاة (إن وُجدت)<input id="fd" type="number" value="${n.death||''}"></label>
+ <label>شهر ويوم الميلاد (اختياري)<div style="display:flex;gap:8px"><input id="fm" type="number" min="1" max="12" placeholder="الشهر" value="${n.bm||''}"><input id="fy" type="number" min="1" max="31" placeholder="اليوم" value="${n.bd||''}"></div></label>
+ <label>الزوج/الزوجة<input id="fp" value="${esc(n.spouse)}"></label>
+ <label>نبذة<textarea id="fo" rows="2">${esc(n.note)}</textarea></label>
+ <div id="fe" class="err"></div>
+ <div class="row"><button class="p" data-a="save" data-m="${mode}" data-id="${id}">حفظ</button><button data-a="close">إلغاء</button></div>`);
+}
+function saveForm(mode,id){
+ const name=$('fn').value.trim();
+ if(!name){$('fe').textContent='اكتب الاسم أولاً.';return}
+ const v={name,f:+$('fs').value,birth:+$('fb').value||0,bm:+$('fm').value||0,bd:+$('fy').value||0,death:+$('fd').value||0,spouse:$('fp').value.trim(),note:$('fo').value.trim()};
+ logit((mode==='edit'?'عدّل بيانات ':'أضاف فرداً: ')+name);if(mode==='edit')Object.assign(find(id).n,v);
+ else find(id).n.children.push({id:Date.now(),children:[],...v});
+ save();close();render();
+}
+$('tree').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)card(n.dataset.id)});
+$('tree').addEventListener('keydown',e=>{if(e.key==='Enter'){const n=e.target.closest('.node');if(n)card(n.dataset.id)}});
+$('modal').addEventListener('click',e=>{
+ if(e.target.id==='modal')return close();
+ const b=e.target.closest('button');if(!b)return;
+ const a=b.dataset.a,id=b.dataset.id;
+ if(a==='close')close();
+ else if(a==='tsave'){const im=$('imp').value.trim();if(im){try{const o=JSON.parse(im);if(!o||!o.id||!Array.isArray(o.children))throw 0;data=o;save();logit('استورد شجرة');render()}catch(x){$('fe').textContent='نص الاستيراد غير صالح.';return}}const v=$('ft').value.trim();if(!v){$('fe').textContent='اكتب اسماً للشجرة.';return}logit('غيّر اسم الشجرة إلى '+v);db.doc('family/meta').set({title:v}).catch(()=>{});close()}
+ else if(a==='album')albumUI(id);
+ else if(a==='atext'){const t=$('at').value.trim();if(!t){$('fe').textContent='اكتب نصاً أولاً.';return}albAdd(alb,{ts:Date.now(),text:t}).then(()=>{$('at').value=''}).catch(()=>{$('fe').textContent='تعذّر النشر.'})}
+ else if(a==='aphoto'){amode=true;$('pf').click()}
+ else if(a==='adel')albDel(b.dataset.s,+b.dataset.t)
+ else if(a==='mkuser')mkUser();
+ else if(a==='link')linkUI(id);
+ else if(a==='dolink'){for(const k in links)if(links[k]===b.dataset.u)delete links[k];links[id]=b.dataset.u;logit('ربط حساب بـ '+find(id).n.name);saveLinks();close();render()}
+ else if(a==='unlink'){delete links[id];saveLinks();close();render()}
+ else if(a==='photo'){pid=id;$('pf').click()}
+ else if(a==='add')form('add',id);
+ else if(a==='edit')form('edit',id);
+ else if(a==='save')saveForm(b.dataset.m,id);
+ else if(a==='del')open(`<h2>تأكيد الحذف</h2><p>سيُحذف هذا الفرد وكل أبنائه. هل أنت متأكد؟</p><div class="row"><button class="d" data-a="del2" data-id="${id}">نعم، احذف</button><button data-a="close">تراجع</button></div>`);
+ else if(a==='del2'){const{p,n}=find(id);logit('حذف '+n.name);p.children=p.children.filter(c=>c.id!=id);save();close();render()}
+});
+$('et').onclick=()=>open(`<h2>اسم الشجرة</h2><label>الاسم<input id="ft" value="${esc(title)}"></label><label>استيراد شجرة من نسخة قديمة (JSON)<textarea id="imp" rows="2" dir="ltr"></textarea></label><div id="fe" class="err"></div><div class="row"><button class="p" data-a="tsave">حفظ</button><button data-a="close">إلغاء</button></div>`);
+async function logit(msg){if(!db||!admin)return;try{const m=U?await U.me():{};await db.doc('log/'+Date.now()).set({who:m.name||'المسؤول',msg})}catch(e){}}
+const okU=u=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u||'');
+function fillAl(){const id=alb,mine=links[id]&&links[id]===myId,u=links[id],L=[...(pal[id]||[]).map(x=>({...x,src:'p'})),...(u&&ual[u]||[]).map(x=>({...x,src:'u'}))].sort((a,b)=>b.ts-a.ts);
+ $('al').innerHTML=L.length?L.map(x=>`<div style="border-bottom:1px solid var(--bd);padding:8px 0">${okU(x.url)?`<img src="${x.url}" alt="" style="max-width:100%;border-radius:10px">`:''}${x.text?`<p>${esc(x.text)}</p>`:''}<small class="meta">${esc(new Date(x.ts).toLocaleDateString('ar'))}</small>${(x.src==='p'&&admin)||(x.src==='u'&&mine)?` <button data-a="adel" data-t="${x.ts}" data-s="${x.src}" style="padding:2px 8px">حذف</button>`:''}</div>`).join(''):'<p class="meta">لا توجد صور أو قصص بعد.</p>'}
+function albumUI(id){alb=id;const can=admin||(links[id]&&links[id]===myId);
+ open(`<h2>ألبوم ${esc(find(id).n.name)}</h2><div id="al"></div>`+(can?`<label>اكتب قصة أو تعليقاً<textarea id="at" rows="2"></textarea></label><div class="row"><button class="p" data-a="atext">نشر النص</button>${assets?'<button data-a="aphoto">إضافة صورة</button>':''}</div><div id="fe" class="err"></div>`:'')+'<div class="row"><button data-a="close">إغلاق</button></div>');fillAl()}
+async function albAdd(id,item){const ref=admin?db.doc('palbum/'+id):db.doc('ualbum/'+myId),sn=await ref.get();let L=[];try{L=sn.exists?JSON.parse(sn.data().json):[]}catch(e){}L.push(item);await ref.set({json:JSON.stringify(L)})}
+async function albDel(src,t){try{const ref=src==='p'?db.doc('palbum/'+alb):db.doc('ualbum/'+myId),sn=await ref.get();let L=JSON.parse(sn.data().json);await ref.set({json:JSON.stringify(L.filter(x=>x.ts!==t))})}catch(e){}}
+function usersUI(){
+ const o=flat().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+ open(`<h2>الحسابات</h2><div id="ul"></div><h2 style="font-size:18px;margin-top:14px">إنشاء حساب</h2><label>اسم المستخدم (إنجليزي، بدون مسافات)<input id="nu" dir="ltr" autocapitalize="none"></label><label>كلمة السر (6 أحرف على الأقل)<input id="np" dir="ltr" autocapitalize="none"></label><label>الشخص في الشجرة<select id="ns"><option value="">بدون ربط</option>${o}</select></label><div id="fe" class="err"></div><div class="row"><button class="p" data-a="mkuser">إنشاء</button><button data-a="close">إغلاق</button></div>`);
+ $('ul').innerHTML=ulist.map(x=>{const k=Object.keys(links).find(k=>links[k]===x.id),f=k&&find(k);return `<p>${esc(x.name)} <small class="meta">← ${f?esc(f.n.name):'غير مربوط'}</small></p>`}).join('')}
+async function mkUser(){const un=$('nu').value.trim().toLowerCase(),pw=$('np').value,ps=$('ns').value;
+ if(!/^[a-z0-9._-]{3,}$/.test(un)){$('fe').textContent='اسم المستخدم: حروف إنجليزية وأرقام فقط (3 على الأقل).';return}
+ if(pw.length<6){$('fe').textContent='كلمة السر أقل من 6 أحرف.';return}
+ $('fe').textContent='جارٍ الإنشاء…';
+ try{const sec=getApps().find(a=>a.name==='sec')||initializeApp(cfg,'sec'),sa=getAuth(sec),c=await createUserWithEmailAndPassword(sa,un+MAIL,pw),uid=c.user.uid;await signOut(sa);
+  await db.doc('users/'+uid).set({username:un,role:'member'});
+  if(ps){for(const k in links)if(links[k]===uid)delete links[k];links[ps]=uid;saveLinks()}
+  logit('أنشأ حساب '+un);$('fe').textContent='تم إنشاء الحساب ✔'}catch(e){$('fe').textContent=e.code==='auth/email-already-in-use'?'اسم المستخدم مستخدم من قبل.':'تعذّر الإنشاء.'}}
+function saveLinks(){if(db&&admin)db.doc('family/links').set({json:JSON.stringify(links)}).catch(()=>{})}
+function linkUI(id){
+ open(`<h2>ربط بحساب</h2><p class="meta">ابحث بالاسم عن حساب هذا الشخص (لازم يكون مدعواً للصفحة).</p><input id="ls" placeholder="اكتب الاسم…"><div id="lr"></div><div class="row"><button data-a="unlink" data-id="${id}">فك الربط</button><button data-a="close">إغلاق</button></div>`);
+ $('ls').oninput=async e=>{const q=e.target.value.trim();if(!U||!q){$('lr').innerHTML='';return}try{const r=await U.search(q);$('lr').innerHTML=r.slice(0,6).map(x=>`<div style="margin-top:6px"><button data-a="dolink" data-id="${id}" data-u="${esc(x.id)}" style="width:100%;text-align:right">${esc(x.name||'بدون اسم')}</button></div>`).join('')||'<p class="meta">ما لقيت أحداً بهذا الاسم.</p>'}catch(x){$('lr').textContent='تعذّر البحث.'}}}
+function flat(n=data,a=[]){a.push(n);n.children.forEach(c=>flat(c,a));return a}
+function pth(id,n=data,a=[]){a=a.concat(n);if(n.id==id)return a;for(const c of n.children){const r=pth(id,c,a);if(r)return r}return null}
+function rel(A,B){
+ const pa=pth(A.id),pb=pth(B.id);let i=0;while(i<pa.length&&i<pb.length&&pa[i].id==pb[i].id)i++;i--;
+ const L=pa[i],x=pa.length-1-i,y=pb.length-1-i,m=A.f?1:0,T=(a,b)=>m?b:a;let r;
+ if(!x&&!y)r='نفس الشخص';
+ else if(!x)r=y==1?T('أب','أم'):y==2?T('جد','جدة'):T('جد أعلى','جدة عليا');
+ else if(!y)r=x==1?T('ابن','ابنة'):x==2?T('حفيد','حفيدة'):T('حفيد من جيل بعيد','حفيدة من جيل بعيد');
+ else if(x==1&&y==1)r=T('أخ','أخت');
+ else if(x==1&&y==2)r=T('عم أو خال','عمة أو خالة');
+ else if(x==2&&y==1)r=T('ابن أخ أو أخت','بنت أخ أو أخت');
+ else if(x==2&&y==2)r=T('ابن عم أو خال','بنت عم أو خال');
+ else r=T('قريب','قريبة');
+ return{r,L}}
+function kin(){if(!data)return;const L=flat(),o=L.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+ open(`<h2>صلة القرابة</h2><label>الشخص الأول<select id="k1">${o}</select></label><label>الشخص الثاني<select id="k2">${o}</select></label><p id="kr" style="font-size:18px;margin-top:14px"></p><div class="row"><button data-a="close">إغلاق</button></div>`);
+ const go=()=>{const A=find($('k1').value).n,B=find($('k2').value).n,{r,L}=rel(A,B);$('kr').innerHTML=`${esc(A.name)} ${A.f?'هي':'هو'} <b>${r}</b> ${esc(B.name)}<br><small class="meta">يجمعهما: ${esc(L.name)}</small>`};
+ $('k1').onchange=$('k2').onchange=go;if(L.length>1)$('k2').selectedIndex=1;go()}
+function bdays(){if(!data)return;const t=new Date(),y=t.getFullYear(),td=new Date(y,t.getMonth(),t.getDate());
+ const L=flat().filter(p=>p.bm&&p.bd&&!p.death).map(p=>{let d=new Date(y,p.bm-1,p.bd);if(d<td)d=new Date(y+1,p.bm-1,p.bd);return{p,n:Math.round((d-td)/864e5),age:p.birth?d.getFullYear()-p.birth:0}}).sort((a,b)=>a.n-b.n).slice(0,8);
+ open('<h2>🎂 أعياد الميلاد القادمة</h2>'+(L.length?L.map(x=>`<p>${esc(x.p.name)}${x.age?' ('+x.age+' سنة)':''}: ${x.n?'بعد '+x.n+' يوم':'اليوم 🎉'}</p>`).join(''):'<p class="meta">ما في أعياد ميلاد مسجلة بعد. أضف الشهر واليوم من تعديل الشخص.</p>')+'<div class="row"><button data-a="close">إغلاق</button></div>')}
+$('lb').onclick=()=>open('<h2>سجل التعديلات</h2>'+(lg.length?lg.map(x=>`<p>${esc(new Date(+x.id).toLocaleString('ar'))}<br><small class="meta">${esc(x.who)}: ${esc(x.msg)}</small></p>`).join(''):'<p class="meta">لا توجد تعديلات مسجلة بعد.</p>')+'<div class="row"><button data-a="close">إغلاق</button></div>');$('kb').onclick=kin;$('bb').onclick=bdays;
+$('zi').onclick=()=>{zoom=Math.min(1.6,zoom+.15);render()};
+$('zo').onclick=()=>{zoom=Math.max(.5,zoom-.15);render()};
+$('q').oninput=e=>{term=e.target.value.trim();render();if(term){const h=document.querySelector('.node.hit');if(h)h.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})}};
+$('pf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f&&amode){amode=false;try{const r=await assets.upload(await resize(f));await albAdd(alb,{ts:Date.now(),url:r.url,text:($('at')||{}).value||''});if($('at'))$('at').value=''}catch(x){if($('fe'))$('fe').textContent='تعذّر رفع الصورة.'}return}if(!f||!pid)return;const id=pid,b=document.querySelector('[data-a=photo]');if(b)b.textContent='جارٍ الرفع…';try{const r=await assets.upload(await resize(f));await (admin?db.doc('pphotos/'+id):db.doc('uphotos/'+myId)).set({url:r.url});card(id)}catch(x){if(b)b.textContent='تعذّر رفع الصورة، حاول مرة أخرى'}};
+render();
+$('ub').onclick=usersUI;
+$('ob').onclick=()=>signOut(auth).then(()=>location.reload());
+$('lgo').onclick=async()=>{$('le').textContent='';try{await signInWithEmailAndPassword(auth,$('lu').value.trim().toLowerCase()+MAIL,$('lp').value)}catch(e){$('le').textContent='اسم المستخدم أو كلمة السر غير صحيحة.'}};
+onAuthStateChanged(auth,async u=>{
+ if(!u){$('login').style.display='flex';return}
+ try{
+  myId=u.uid;myName=u.email.split('@')[0];
+  let ud=await getDoc(doc(F,'users/'+u.uid));
+  if(!ud.exists()&&!(await getDoc(doc(F,'meta/admin'))).exists()){await setDoc(doc(F,'meta/admin'),{uid:u.uid});await setDoc(doc(F,'users/'+u.uid),{username:myName,role:'admin'});ud=await getDoc(doc(F,'users/'+u.uid))}
+  if(!ud.exists()){$('le').textContent='حسابك غير مفعّل. تواصل مع المسؤول.';await signOut(auth);return}
+  admin=ud.data().role==='admin';
+ }catch(e){$('le').textContent='تعذّر الدخول. حاول مرة أخرى.';return}
+ $('login').style.display='none';init();render();
+});
+</script>
+</body>
+</html>
